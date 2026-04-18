@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Stores user-specific settings and progress.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "The user's chosen name." },
+        "streak": { "type": "integer", "description": "Current daily streak." },
+        "confidenceScore": { "type": "integer", "description": "Current confidence score (0-100)." },
+        "userRole": { "type": "string", "enum": ["student", "school", "ngo_business", "admin"], "description": "The user's primary role." },
+        "onboardingData": { "type": "object", "description": "Data collected during onboarding." },
+        "verificationData": { "type": "object", "description": "Data collected during verification (for schools/NGOs)." },
+        "verified": { "type": "boolean", "description": "Whether the user's role has been verified." },
+        "needsSupplies": { "type": "boolean", "description": "Whether the student needs supplies (derived from private onboarding data)." },
+        "schoolId": { "type": "string", "description": "Associated school ID (for teachers)." },
+        "ngoId": { "type": "string", "description": "Associated NGO ID (for NGOs)." },
+        "lastCheckIn": { "type": "string", "format": "date-time", "description": "Last time the user checked in." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the account was created." }
+      },
+      "required": ["uid", "displayName", "streak", "confidenceScore"]
+    },
+    "PrivateStudentDetails": {
+      "title": "Private Student Details",
+      "description": "Sensitive student data accessible only by admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "onboardingData": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "onboardingData"]
+    },
+    "MoodLog": {
+      "title": "Mood Log",
+      "description": "A daily check-in of the user's mood.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The user who logged the mood." },
+        "mood": { "type": "string", "enum": ["great", "good", "okay", "low", "bad"], "description": "The mood type." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "When the mood was logged." }
+      },
+      "required": ["uid", "mood", "timestamp"]
+    },
+    "Mission": {
+      "title": "Daily Mission",
+      "description": "A mission accepted or completed by the user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The user who accepted the mission." },
+        "title": { "type": "string", "description": "Title of the mission." },
+        "status": { "type": "string", "enum": ["accepted", "completed"], "description": "Current status." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "When it was accepted/completed." }
+      },
+      "required": ["uid", "title", "status", "timestamp"]
+    },
+    "ChatMessage": {
+      "title": "Community Chat Message",
+      "description": "A message sent in the anonymous community chat.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "description": "The message content." },
+        "author": { "type": "string", "description": "Anonymous author name." },
+        "color": { "type": "string", "description": "Author's assigned color." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "When the message was sent." }
+      },
+      "required": ["text", "author", "color", "timestamp"]
+    },
+    "SanitaryRequest": {
+      "title": "Sanitary Product Request",
+      "description": "A request for sanitary products from a student or teacher.",
+      "type": "object",
+      "properties": {
+        "requesterUid": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "productType": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "shipped", "delivered"] },
+        "location": { "type": "object", "description": "Location data of the requester." },
+        "rejectionReason": { "type": "string", "description": "Reason for rejecting the request." },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requesterUid", "productType", "quantity", "status", "timestamp"]
+    },
+    "Donation": {
+      "title": "Donation",
+      "description": "A donation of products or funds from an NGO or business.",
+      "type": "object",
+      "properties": {
+        "donorUid": { "type": "string" },
+        "ngoId": { "type": "string" },
+        "amount": { "type": "integer" },
+        "productType": { "type": "string" },
+        "donorType": { "type": "string", "enum": ["school", "individual"] },
+        "schoolName": { "type": "string" },
+        "brand": { "type": "string" },
+        "urgency": { "type": "string", "enum": ["within a week", "within this month", "within the next 2 months"] },
+        "status": { "type": "string", "enum": ["approved", "shipped"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donorUid", "amount", "donorType", "productType", "status", "timestamp"]
+    },
+    "Announcement": {
+      "title": "School Announcement",
+      "description": "Notifications sent by schools to students.",
+      "type": "object",
+      "properties": {
+        "schoolUid": { "type": "string" },
+        "schoolName": { "type": "string" },
+        "type": { "type": "string", "enum": ["supplies", "workshop", "session", "general"] },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolUid", "type", "title", "content", "timestamp"]
+    },
+    "StaffMember": {
+      "title": "Staff Member",
+      "description": "A staff member associated with a school.",
+      "type": "object",
+      "properties": {
+        "schoolUid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "teacher", "coordinator"] },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolUid", "name", "email", "role", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents."
+    },
+    "/users/{userId}/moods/{moodId}": {
+      "schema": "MoodLog",
+      "description": "User's mood history."
+    },
+    "/users/{userId}/missions/{missionId}": {
+      "schema": "Mission",
+      "description": "User's mission progress."
+    },
+    "/student_private_details/{userId}": {
+      "schema": "PrivateStudentDetails",
+      "description": "Sensitive student data (Admin only)."
+    },
+    "/community_chat/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Global community chat messages."
+    },
+    "/requests/{requestId}": {
+      "schema": "SanitaryRequest",
+      "description": "Global requests for sanitary products."
+    },
+    "/donations/{donationId}": {
+      "schema": "Donation",
+      "description": "Global donations."
+    },
+    "/announcements/{announcementId}": {
+      "schema": "Announcement",
+      "description": "School announcements for students."
+    },
+    "/staff/{staffId}": {
+      "schema": "StaffMember",
+      "description": "Staff members for schools."
+    }
+  }
+}
